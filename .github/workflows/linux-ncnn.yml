@@ -91,13 +91,29 @@ jobs:
       if: steps.cache-onnx.outputs.cache-hit != 'true'
       run: cmake --install onnx/build --prefix onnx/install
 
+    - name: Cache VapourSynth
+      id: cache-vapoursynth
+      uses: actions/cache@v4
+      with:
+        path: vsncnn/vapoursynth
+        key: ${{ runner.os }}-vsncnn-vapoursynth-R57
+
     - name: Download VapourSynth headers
+      if: steps.cache-vapoursynth.outputs.cache-hit != 'true'
       run: |
         wget -q -O vs.zip https://github.com/vapoursynth/vapoursynth/archive/refs/tags/R57.zip
         unzip -q vs.zip
         mv vapoursynth*/ vapoursynth
 
+    - name: Cache NCNN
+      id: cache-ncnn
+      uses: actions/cache@v4
+      with:
+        path: vsncnn/ncnn-20250503-ubuntu-2404
+        key: ${{ runner.os }}-vsncnn-ncnn-20250503
+
     - name: Download NCNN Precompilation
+      if: steps.cache-ncnn.outputs.cache-hit != 'true'
       run: |
         curl -s -o ncnn.zip -LJO https://github.com/Tencent/ncnn/releases/download/20250503/ncnn-20250503-ubuntu-2404.zip
         unzip -q ncnn.zip
